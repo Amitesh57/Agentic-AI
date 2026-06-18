@@ -6,10 +6,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Temporary storage
 let users = [];
 
-// Register API
+// Home
+app.get("/", (req, res) => {
+  res.send("Backend Running Successfully");
+});
+
+// Register
 app.post("/register", (req, res) => {
   const { name, password } = req.body;
 
@@ -21,19 +25,25 @@ app.post("/register", (req, res) => {
     });
   }
 
-  users.push({ name, password });
+  users.push({
+    id: Date.now(),
+    name,
+    password,
+  });
 
   res.json({
     message: "Registration Successful",
   });
 });
 
-// Login API
+// Login
 app.post("/login", (req, res) => {
   const { name, password } = req.body;
 
   const user = users.find(
-    (user) => user.name === name && user.password === password
+    (user) =>
+      user.name === name &&
+      user.password === password
   );
 
   if (!user) {
@@ -44,6 +54,52 @@ app.post("/login", (req, res) => {
 
   res.json({
     message: "Login Successful",
+  });
+});
+
+// Read
+app.get("/users", (req, res) => {
+  res.json(users);
+});
+
+// Create
+app.post("/users", (req, res) => {
+  const user = {
+    id: Date.now(),
+    name: req.body.name,
+  };
+
+  users.push(user);
+
+  res.json({
+    message: "User Added",
+    user,
+  });
+});
+
+// Update
+app.put("/users/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  users = users.map((user) =>
+    user.id === id
+      ? { ...user, name: req.body.name }
+      : user
+  );
+
+  res.json({
+    message: "User Updated",
+  });
+});
+
+// Delete
+app.delete("/users/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  users = users.filter((user) => user.id !== id);
+
+  res.json({
+    message: "User Deleted",
   });
 });
 
